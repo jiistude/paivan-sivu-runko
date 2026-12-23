@@ -1,0 +1,1161 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Päivän sivu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+<style>
+:root {
+  color-scheme: light;
+  --ground:#f4f6f8; --surface:#ffffff; --surface-2:#eef1f4;
+  --ink:#131c26; --ink-2:#44525f; --muted:#6c7b8a;
+  --line:#e1e6eb; --line-2:#cfd7df;
+  --accent:#0e5a64; --accent-soft:#e2eff0;
+  --up:#1a6d46; --down:#a63a28;
+  --up-bar:#1e7a4e; --down-bar:#b23f2c;
+  --neutral-bar:#8a97a4;
+  --flag-bg:#fdf4e3; --flag-line:#e6d3a8;
+  /* Salkkujen tunnusvärit. Sininen + oranssi: läpäisevät värinäkö-, kirkkaus- ja
+     kontrastitarkistuksen molemmissa teemoissa (ΔE 34,5 vaalea / 33,3 tumma).
+     Aiemmin musta + petroli — ne erottuivat mittarilla mutta eivät silmällä,
+     koska molemmat olivat lähes mustia. */
+  --sarja-1:#257de0; --sarja-2:#e8651f;
+  --step: clamp(1.02rem, 0.7rem + 0.9vw, 1.16rem);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --ground:#0f151b; --surface:#172029; --surface-2:#1e2831;
+    --ink:#e9eef3; --ink-2:#b2bfcb; --muted:#8495a4;
+    --line:#26313c; --line-2:#33404d;
+    --accent:#5cbcc4; --accent-soft:#17313a;
+    --up:#5cb886; --down:#e08774;
+    --up-bar:#2e8f61; --down-bar:#c35a43;
+    --neutral-bar:#5d6b79;
+    --flag-bg:#241f12; --flag-line:#453a20;
+    --sarja-1:#338ced; --sarja-2:#e76624;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ground:#0f151b; --surface:#172029; --surface-2:#1e2831;
+  --ink:#e9eef3; --ink-2:#b2bfcb; --muted:#8495a4;
+  --line:#26313c; --line-2:#33404d;
+  --accent:#5cbcc4; --accent-soft:#17313a;
+  --up:#5cb886; --down:#e08774;
+  --up-bar:#2e8f61; --down-bar:#c35a43;
+  --neutral-bar:#5d6b79;
+  --flag-bg:#241f12; --flag-line:#453a20;
+  --sarja-1:#338ced; --sarja-2:#e76624;
+}
+* { box-sizing:border-box; }
+body { margin:0; background:var(--ground); color:var(--ink);
+  font-family:"IBM Plex Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  font-size:var(--step); line-height:1.55; -webkit-font-smoothing:antialiased; }
+.wrap { max-width:1000px; margin:0 auto; padding:34px 20px 60px;
+  display:flex; flex-direction:column; gap:20px; }
+
+h1 { font-family:"Source Serif 4",Georgia,serif; font-size:clamp(1.9rem,1.4rem+1.8vw,2.5rem);
+  font-weight:600; margin:2px 0 0; letter-spacing:-0.02em; }
+.stamp { color:var(--muted); font-size:0.8em; letter-spacing:0.06em; text-transform:uppercase; font-weight:600; }
+
+.panel { background:var(--surface); border:1px solid var(--line); border-radius:5px;
+  padding:20px 22px; display:flex; flex-direction:column; gap:14px; }
+.panel-head { display:flex; flex-wrap:wrap; align-items:baseline; gap:3px 14px; }
+.panel-head h2 { font-family:"Source Serif 4",Georgia,serif; font-size:1.28rem;
+  font-weight:600; margin:0; letter-spacing:-0.01em; }
+.panel-head .hint { color:var(--muted); font-size:0.84em; }
+.panel p { margin:0; color:var(--ink-2); font-size:0.9em; }
+
+/* --- aamun luvut --- */
+.luvut { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:1px;
+  background:var(--line); border:1px solid var(--line); border-radius:5px; overflow:hidden; }
+.luvut .s { background:var(--surface); padding:14px 17px; display:flex; flex-direction:column; gap:2px; }
+.luvut .lbl { font-size:0.74em; letter-spacing:0.07em; text-transform:uppercase;
+  color:var(--muted); font-weight:600; }
+.luvut .v { font-family:"Source Serif 4",Georgia,serif; font-size:1.55rem; font-weight:600;
+  line-height:1.15; font-variant-numeric:tabular-nums; }
+.luvut .d { font-size:0.85em; font-variant-numeric:tabular-nums; color:var(--ink-2); }
+
+/* --- positiotaulukko ---
+   Oikea <table>, jotta jokainen rivi noudattaa samoja sarakkeita. Aiempi ruudukko-
+   toteutus näytti positiorivin ja erärivit eri muotoisina, eivätkä sarakeotsikot
+   vastanneet positioriviä — juuri se teki näkymästä vaikealukuisen. */
+.positiot { width:100%; border-collapse:collapse; }
+.positiot th { font-size:0.68em; letter-spacing:0.07em; text-transform:uppercase;
+  color:var(--muted); font-weight:600; text-align:left; padding:0 0 6px 12px;
+  border-bottom:1px solid var(--line-2); white-space:nowrap; }
+.positiot th.n { text-align:right; }
+.positiot th:first-child { padding-left:0; }
+.positiot td { padding:7px 0 7px 12px; vertical-align:baseline; border-bottom:none; }
+/* Nimisarakkeelle kiinteä osuus, jottei lukujen ja nimen väliin jää turhan pitkää
+   silmän matkaa. Luvut alkavat samalta kohtaa joka rivillä. */
+.positiot th:first-child, .positiot td:first-child { width:42%; }
+.positiot td:first-child { padding-left:0; }
+.positiot td.n { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
+
+/* positiorivi */
+.positiot tr.posi > td { border-top:1px solid var(--line); padding-top:10px; }
+.positiot tr.posi:first-child > td { border-top:none; }
+.positiot .nimi { font-weight:600; font-size:1.06em; display:block; }
+.positiot .alle { display:block; color:var(--muted); font-size:0.8em; margin-top:1px;
+  font-variant-numeric:tabular-nums; }
+.positiot tr.posi td.arvo { font-weight:600; font-size:1.06em; }
+.positiot tr.posi td.eilen { font-weight:600; font-size:1.06em; }
+.positiot tr.posi td.pros { font-weight:600; font-size:1.06em; }
+.positiot tr.posi td.tuotto { color:var(--ink-2); }
+
+/* erärivi: sisennetty ja kevyempi */
+.positiot tr.era > td { padding-top:2px; padding-bottom:2px; font-size:0.86em;
+  color:var(--ink-2); }
+.positiot tr.era td.era-nimi { padding-left:18px; font-variant-numeric:tabular-nums; }
+.positiot tr.era td.era-nimi .mono { font-family:"IBM Plex Mono",monospace; font-size:0.95em; }
+.positiot tr.era td.pros { font-weight:600; }
+
+.salkku-otsikko { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 14px;
+  margin:34px 0 12px; padding:2px 0 8px 13px; border-left:4px solid var(--v);
+  border-bottom:1px solid var(--line-2); }
+.salkku-otsikko:first-child { margin-top:4px; }
+.salkku-otsikko h3 { font-family:"Source Serif 4",Georgia,serif; font-size:1.42rem;
+  font-weight:600; margin:0; letter-spacing:-0.015em; line-height:1.2; }
+.salkku-otsikko .meta { color:var(--muted); font-size:0.85em; }
+.pos { color:var(--up); } .neg { color:var(--down); }
+
+/* --- päivän tapahtumat ---
+   Sivun jokainen rivi on avoin osakepositio, joten kaikki muu (käteisen
+   valuuttakurssi, osingot, kulut, johdannaiset) on osakeluettelossa
+   näkymätöntä. Tämä lohko tekee eron näkyväksi joka päivä. */
+.tasmays { width:100%; border-collapse:collapse; font-size:0.94em; }
+.tasmays td:first-child { font-weight:600; }
+.tasmays tr:last-child td { border-bottom:none; }
+.kaupat { padding:12px 15px; background:var(--surface-2); border-radius:4px; }
+.kaupat-seli { margin:4px 0 8px !important; }
+.kaupat .tasmays td:first-child { font-weight:400; }
+.kaupat tr.kaupat-summa td { border-top:1px solid var(--line-2); border-bottom:none;
+  font-weight:600; }
+.joh { padding:12px 15px; background:var(--surface-2); border-radius:4px; }
+.joh-otsikko { font-size:0.74em; letter-spacing:0.07em; text-transform:uppercase;
+  color:var(--muted); font-weight:600; }
+.joh-rivi { display:flex; flex-wrap:wrap; gap:2px 16px; align-items:baseline;
+  font-size:0.9em; margin-top:6px; }
+.joh-nimi { font-weight:600; min-width:13.5em; }
+.joh-osa { color:var(--ink-2); font-variant-numeric:tabular-nums; white-space:nowrap; }
+.joh-summa { color:var(--ink); }
+@media (max-width:540px) {
+  .tasmays { font-size:0.84em; }
+  .joh-nimi { min-width:100%; }
+}
+
+/* --- viikkoyhteenveto ---
+   Näkyy vain lauantain päivityksessä, jolloin sivulla on perjantain päätöskurssit ja
+   koko kauppaviikko on takana. Muina päivinä VIIKKO on null ja lohko piiloutuu.
+   Viikon tulos on tilin arvon muutos miinus viikon nettosiirrot — ei pelkkä arvon
+   ero, koska siirretty raha ei ole tuottoa. */
+.viikko-summa { padding:12px 15px; background:var(--surface-2); border-radius:4px; }
+.viikko-summa .tasmays td:first-child { font-weight:400; }
+.tasmays tr.summa-rivi td { border-top:1px solid var(--line-2); border-bottom:none;
+  font-weight:600; }
+
+/* --- osingot ---
+   Vuoden alusta kertyneet osingot. Eivät näy osakeluettelossa, koska ne eivät ole
+   avoimia positioita — ja juuri siksi ne jäivät aiemmin sivulta kokonaan pois. */
+.osinko-taulu { width:100%; border-collapse:collapse; font-size:0.94em; }
+.osinko-taulu tr.osinko-salkku td { font-weight:600; border-top:1px solid var(--line-2);
+  border-bottom:none; padding-top:9px; }
+.osinko-taulu tr.osinko-salkku:first-child td { border-top:none; }
+.osinko-taulu tr.osinko-tili td { font-size:0.92em; color:var(--ink-2); border-bottom:none;
+  padding-top:2px; padding-bottom:2px; }
+.osinko-taulu tr.osinko-tili td:first-child { padding-left:18px; font-weight:400; }
+.osinko-taulu tr.osinko-summa td { border-top:1px solid var(--line-2); border-bottom:none;
+  font-weight:600; padding-top:9px; }
+.osinko-maksajat { padding:12px 15px; background:var(--surface-2); border-radius:4px; }
+
+/* --- huomiot --- */
+.huomio { padding:12px 15px; background:var(--surface-2); border-radius:4px; font-size:0.9em; }
+.huomio.liputettu { background:var(--flag-bg); border:1px solid var(--flag-line); }
+.huomio .t { color:var(--ink); }
+.huomio .t b { font-weight:600; }
+.huomio .t .sel { display:block; color:var(--ink-2); font-size:0.92em; margin-top:2px; }
+
+/* --- kehityskäyrä --- */
+.kaavio { position:relative; margin:2px 0 0; }
+.kaavio svg { display:block; width:100%; height:auto; }
+.kaavio .gl { stroke:var(--line); stroke-width:1; }
+.kaavio .zl { stroke:var(--line-2); stroke-width:1.5; }
+.kaavio text { font-family:"IBM Plex Mono",ui-monospace,monospace; font-variant-numeric:tabular-nums; }
+.kaavio .ax { fill:var(--muted); font-size:11px; }
+.kaavio .end { fill:var(--ink); font-size:12px; font-weight:600; }
+.kaavio .cross { stroke:var(--line-2); stroke-width:1; }
+.kaavio .hit { fill:transparent; }
+.legenda { display:flex; gap:20px; flex-wrap:wrap; margin:0 0 4px; font-size:0.86em; color:var(--ink-2); }
+.legenda i { width:18px; height:3px; border-radius:2px; display:inline-block;
+  margin-right:7px; vertical-align:0.22em; }
+.legenda .kesken { width:18px; height:0; border-top:3px dashed currentColor; background:none;
+  color:var(--muted); }
+.tip { position:absolute; pointer-events:none; opacity:0; transition:opacity .08s;
+  background:var(--surface); border:1px solid var(--line-2); border-radius:5px;
+  padding:7px 10px; font-size:0.8em; line-height:1.5; box-shadow:0 6px 18px rgba(0,0,0,.12);
+  white-space:nowrap; z-index:3; }
+.tip .r { font-family:"IBM Plex Mono",monospace; font-variant-numeric:tabular-nums; }
+
+/* --- taulukot, lomakkeet --- */
+table { width:100%; border-collapse:collapse; font-size:0.87em; }
+th { font-size:0.74em; letter-spacing:0.06em; text-transform:uppercase; color:var(--muted);
+  font-weight:600; text-align:left; padding:0 10px 6px 0; border-bottom:1px solid var(--line-2); }
+td { padding:7px 10px 7px 0; border-bottom:1px dotted var(--line-2); vertical-align:top; }
+td.n, th.n { text-align:right; font-variant-numeric:tabular-nums; }
+.tyhja-rivi td { height:2.3em; }
+
+.lomake { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px;
+  align-items:end; }
+.kentta { display:flex; flex-direction:column; gap:4px; }
+.kentta label { font-size:0.76em; letter-spacing:0.05em; text-transform:uppercase;
+  color:var(--muted); font-weight:600; }
+.kentta input, .kentta select, .kentta textarea { font:inherit; font-size:0.9em;
+  color:var(--ink); background:var(--surface); border:1px solid var(--line-2);
+  border-radius:4px; padding:8px 10px; width:100%; }
+.kentta textarea { min-height:2.6em; resize:vertical; }
+.kentta input:focus, .kentta select:focus, .kentta textarea:focus {
+  outline:2px solid var(--accent); outline-offset:0; border-color:var(--accent); }
+.leveä { grid-column:1/-1; }
+.poista { font:inherit; font-size:0.84em; color:var(--muted); background:none;
+  border:none; cursor:pointer; padding:2px 4px; }
+.poista:hover { color:var(--down); }
+
+footer { color:var(--ink-2); font-size:0.82em; line-height:1.6;
+  border-top:1px solid var(--line); padding-top:16px; }
+footer p { margin:0 0 7px; }
+
+/* Ensisijainen näkymä on tabletti vaakatasossa (~1000 px sisältöleveys);
+   kapeammilla pudotetaan sarakkeita tärkeysjärjestyksessä takaa päin. */
+@media (max-width:780px) {
+  .positiot .sar-tuotto { display:none; }
+}
+@media (max-width:540px) {
+  /* Puhelimessa pudotetaan hintaparit, ei arvoa: arvo on päivittäisessä seurannassa
+     tärkeämpi kuin hankintahinta. Tili jää näkyviin, koska osakesäästötilin ja
+     arvo-osuustilin ero on verotuksellisesti olennainen. */
+  .positiot .osa-hinta { display:none; }
+  .positiot td, .positiot th { padding-left:8px; }
+  .positiot th:first-child, .positiot td:first-child { width:46%; }
+  .positiot .alle { font-size:0.76em; }
+  .positiot tr.era td.era-nimi { padding-left:12px; }
+  .osinko-taulu { font-size:0.84em; }
+}
+
+/* ---------- tulostus ---------- */
+.vain-paperi { display:none; }
+@media print {
+  @page { size:A4 portrait; margin:14mm 13mm 15mm; }
+  :root, :root:not([data-theme="light"]), :root[data-theme="dark"] {
+    color-scheme:light;
+    --ground:#fff; --surface:#fff; --surface-2:#f1f4f7;
+    --ink:#101820; --ink-2:#39454f; --muted:#5b6874;
+    --line:#d6dce2; --line-2:#b4bec7; --accent:#0c4f58;
+    --up:#125a39; --down:#8c3020; --up-bar:#1e7a4e; --down-bar:#b23f2c;
+    --neutral-bar:#8a97a4; --flag-bg:#fbf6ea; --flag-line:#ddcfae;
+  }
+  * { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  body { background:#fff; font-size:9.6pt; line-height:1.45; }
+  .wrap { max-width:none; padding:0; gap:13px; }
+  .lomake, .poista, .tila, .vain-ruutu { display:none !important; }
+  .vain-paperi { display:block; }
+  .panel { border:none; border-top:1px solid var(--line-2); border-radius:0;
+    padding:11px 0 0; gap:10px; background:none; }
+  .panel:first-of-type { border-top:none; padding-top:0; }
+  .luvut { border:1px solid var(--line-2); }
+  .era .hinnat, .era .v, .era .palkki { display:block; }
+  .era { grid-template-columns:7.4em 5em 10.6em 1fr 6.4em 5.6em; }
+  .ryhma, .huomio, .luvut, .era, .kaavio { break-inside:avoid; page-break-inside:avoid; }
+  .kaavio .cross, .kaavio .hit, .tip { display:none !important; }
+  .legenda { break-after:avoid; page-break-after:avoid; }
+  tr, .panel-head { break-inside:avoid; page-break-inside:avoid; }
+  h1, h2, h3, .panel-head, .ryhma-otsikko, .salkku-otsikko { break-after:avoid; page-break-after:avoid; }
+  .salkku-otsikko { break-before:auto; margin-top:16px; }
+  thead { display:table-header-group; }
+  p { orphans:3; widows:3; }
+  footer { break-before:avoid; }
+}
+</style>
+
+<div class="wrap">
+
+  <header>
+    <div class="stamp" id="stamp"></div>
+    <h1>Päivän sivu</h1>
+  </header>
+
+  <div class="luvut" id="luvut"></div>
+
+  <section class="panel">
+    <div class="panel-head"><h2>Päivän tapahtumat</h2>
+      <span class="hint">mistä päivän tulos muodostui</span></div>
+    <div id="tapahtumat"></div>
+  </section>
+
+  <section class="panel" id="viikkoPaneeli" hidden>
+    <div class="panel-head"><h2 id="viikkoOtsikko">Viikko</h2>
+      <span class="hint">koko kauppaviikko yhtenä lukuna</span></div>
+    <div id="viikko"></div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><h2>Kehitys vuoden aikana</h2>
+      <span class="hint">tuotto kuukauden lopussa, vuoden alusta laskien</span></div>
+    <div id="kehitys"></div>
+    <p id="kehitysSeli"></p>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><h2>Osingot vuoden alusta</h2>
+      <span class="hint">maksetut osingot ja niistä peritty vero</span></div>
+    <div id="osingot"></div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><h2>Positiot erissä</h2>
+      <span class="hint">jokainen osto omana rivinään, uusin ensin</span></div>
+    <p><strong>Näin taulukkoa luetaan.</strong> Lihavoitu rivi on koko positio. Jos osake on
+      ostettu useammassa erässä, erät näkyvät sen alla sisennettyinä omilla luvuillaan.
+      Kaikki rivit noudattavat samoja sarakkeita.</p>
+    <p><strong>Hinnat ovat osakkeen omassa kaupankäyntivaluutassa</strong> — dollareissa niillä,
+      joiden perässä lukee USD. <b>Eurolukuja ovat arvo ja tuotto</b>, ja dollarierät on niissä
+      muunnettu kurssilla <span id="kurssiPositiot"></span>. <b>Tuotto</b> on laskettu hankinnasta tähän päivään, ei
+      kuluvan vuoden alusta.</p>
+    <div id="erat"></div>
+    <p>Palkki näyttää erän tuloksen hankinnasta tähän päivään, ei kuluvan vuoden tulosta.
+      Keskihinta on erien määrillä painotettu.</p>
+    <p id="poikkeus" hidden></p>
+    <p><strong>Päivämäärästä.</strong> Se on raportin avauspäivä positiolle, ei välttämättä
+      alkuperäinen ostopäivä: jos positiosta on myyty osa, avauspäivä siirtyy myyntihetkeen,
+      vaikka hankintahinta säilyy ennallaan. Tuoreen näköinen erä voi siis olla vanha.
+      Todellinen ostohistoria selviää vain kuukausiraporttien kauppaerittelystä.</p>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><h2>Havaintoja luvuista</h2>
+      <span class="hint">laskettu suoraan eristä, ei suosituksia</span></div>
+    <div id="huomiot" style="display:flex;flex-direction:column;gap:8px"></div>
+  </section>
+
+  <!-- PIILOSSA: rajat ja päätöspäiväkirja eivät ole toistaiseksi käytössä.
+       Palautus: poista tämä kommenttimerkintä ympäriltä — JS toimii sellaisenaan,
+       se tarkistaa osioiden olemassaolon.
+
+  <section class="panel">
+    <div class="panel-head"><h2>Rajat</h2>
+      <span class="hint">hinnat, joilla on tarkoitus toimia — päätetty etukäteen</span></div>
+    <div id="rajat"></div>
+    <form class="lomake vain-ruutu" id="rajaLomake">
+      <div class="kentta"><label for="rNimi">Osake</label>
+        <input id="rNimi" required maxlength="40" placeholder="osakkeen nimi"></div>
+      <div class="kentta"><label for="rOsta">Osta alle</label>
+        <input id="rOsta" inputmode="decimal" maxlength="12" placeholder="€"></div>
+      <div class="kentta"><label for="rMyy">Myy yli</label>
+        <input id="rMyy" inputmode="decimal" maxlength="12" placeholder="€"></div>
+      <div class="kentta leveä"><label for="rSyy">Perustelu</label>
+        <input id="rSyy" maxlength="140" placeholder="miksi juuri tämä hinta"></div>
+      <div class="kentta"><button type="submit" class="nappi">Lisää raja</button></div>
+    </form>
+    <p class="vain-ruutu">Raja kannattaa päättää rauhallisena hetkenä. Kun markkina liikkuu nopeasti,
+      paperilla lukee silloin valmiiksi, mitä oli tarkoitus tehdä.</p>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><h2>Päätöspäiväkirja</h2>
+      <span class="hint">mitä, miksi, ja millä ehdolla luovun</span></div>
+    <div id="paatokset"></div>
+    <form class="lomake vain-ruutu" id="paatosLomake">
+      <div class="kentta"><label for="pPvm">Päivä</label>
+        <input id="pPvm" type="date" required></div>
+      <div class="kentta"><label for="pNimi">Osake</label>
+        <input id="pNimi" required maxlength="40"></div>
+      <div class="kentta"><label for="pSuunta">Osto vai myynti</label>
+        <select id="pSuunta"><option value="osto">Osto</option><option value="myynti">Myynti</option></select></div>
+      <div class="kentta"><label for="pMaara">Määrä ja hinta</label>
+        <input id="pMaara" maxlength="30" placeholder="esim. 100 kpl / 24,50 €"></div>
+      <div class="kentta leveä"><label for="pSyy">Miksi</label>
+        <textarea id="pSyy" required maxlength="400" rows="2"></textarea></div>
+      <div class="kentta leveä"><label for="pEhto">Millä ehdolla luovun</label>
+        <textarea id="pEhto" maxlength="300" rows="2"
+          placeholder="esim. myyn jos laskee alle 20 € tai jos tilauskanta kääntyy"></textarea></div>
+      <div class="kentta"><button type="submit" class="nappi">Kirjaa päätös</button></div>
+    </form>
+  </section>
+
+  -->
+
+  <footer>
+    <p><strong>Mistä luvut tulevat.</strong> <span id="lahteet"></span>
+      Erien avaushinnat ja markkinahinnat ovat raporttien omia lukuja; sivu ei hae kursseja
+      itse eikä ota yhteyttä pankkiin. Luvut päivittyvät vasta kun uudet raportit on luettu.</p>
+    <p><strong>”Eilen” tarkoittaa viimeisintä pörssipäivää</strong>, tässä
+      <span id="eilenSeli"></span> Ei sijoitusneuvontaa.</p>
+    <p class="vain-ruutu"><strong>Tulostettava versio</strong> tulee sähköpostitse PDF-liitteenä aina kun sivu on
+      päivitetty. Avaa liite ja valitse jakovalikosta Tulosta.</p>
+  </footer>
+
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+
+  /* === DATA ALKAA — kokoa.py korvaa tämän välin data.js:n sisällöllä === */
+  /* === DATA LOPPUU === */
+
+  /* ---------- apurit ---------- */
+  var eur0 = new Intl.NumberFormat("fi-FI",{style:"currency",currency:"EUR",maximumFractionDigits:0});
+  var num2 = new Intl.NumberFormat("fi-FI",{minimumFractionDigits:2,maximumFractionDigits:2});
+  var pc1  = new Intl.NumberFormat("fi-FI",{minimumFractionDigits:1,maximumFractionDigits:1});
+  function esc(s){ return String(s).replace(/[&<>"']/g,function(c){
+    return ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]; }); }
+  function e0(v){ return eur0.format(v); }
+  /* Alle puolen euron luku pyöristyy nollaksi: silloin etumerkki on ±, ei "−0 €". */
+  function signed(v){ var p=Math.abs(v)<0.5?"±":(v>0?"+":v<0?"−":"±");
+    return p+eur0.format(Math.abs(v)); }
+  function signedPc(v){ return (v>0?"+":v<0?"−":"±")+pc1.format(Math.abs(v))+" %"; }
+  function cls(v){ return v>0.005?"pos":(v<-0.005?"neg":""); }
+  /* Euroluvuille oma kynnys: alle puolen euron luku näytetään ±0 €, joten se ei saa
+     myöskään olla punainen tai vihreä. */
+  function clsE(v){ return v==null?"":(v>=0.5?"pos":(v<=-0.5?"neg":"")); }
+  function pvmFi(s){ var o=s.split("-"); return (+o[2])+"."+(+o[1])+"."+o[0]; }
+  function kkEro(a,b){
+    var x=a.split("-"), y=b.split("-");
+    return (y[0]-x[0])*12 + (y[1]-x[1]) + (y[2]>=x[2]?0:-1);
+  }
+
+  /* ---------- päivästä riippuvat tekstit ----------
+     Nämä kirjoitetaan sivulle datalohkon TEKSTIT-oliosta, jotta sivun runko ei sisällä
+     yhtäkään päiväystä, kurssia eikä lukua. Runko on siksi julkista koodia; kaikki
+     salkkuja koskeva tieto on datalohkossa. */
+  var VIIKONPAIVA = ["sunnuntaita","maanantaita","tiistaita","keskiviikkoa","torstaita",
+                     "perjantaita","lauantaita"];
+  /* Kuluvan vuoden alku johdetaan sivun päiväyksestä, ei kovakoodata: havainnot
+     "tänä vuonna ostetut erät" menisivät muuten pieleen heti vuodenvaihteessa. */
+  var VUOSI_ALKU = TANAAN.slice(0,4)+"-01-01";
+  (function(){
+    function aseta(id, html){
+      var el=document.getElementById(id); if(!el) return;
+      el.innerHTML=html; el.hidden=false;
+    }
+    aseta("stamp", "Luvut <b>"+esc(pvmFi(TANAAN))+"</b> · päätöskurssit · muutos "+
+                   "edelliseen pörssipäivään");
+    aseta("kurssiPositiot", esc(TEKSTIT.kurssi));
+    if(TEKSTIT.poikkeus) aseta("poikkeus", TEKSTIT.poikkeus);
+    aseta("lahteet", esc(TEKSTIT.lahteet));
+    var pv=new Date(TANAAN+"T12:00:00Z");
+    aseta("eilenSeli",
+      esc(VIIKONPAIVA[pv.getUTCDay()]+" "+pvmFi(TANAAN))+": luku on sen päivän aikana "+
+      "tapahtunut muutos eli ero "+esc(EILEN)+" päätöskurssiin. Dollarierät on muunnettu "+
+      esc(pvmFi(TANAAN).replace(/\.\d{4}$/,"."))+" kurssilla "+esc(TEKSTIT.kurssi)+
+      " ja edellisen pörssipäivän kurssi oli "+esc(TEKSTIT.edellinenKurssi)+
+      ", joten myös valuuttakurssin liike sisältyy lukuun.");
+  })();
+
+  /* ---------- aamun luvut ---------- */
+  (function(){
+    var h="";
+    JARJESTYS.forEach(function(id){
+      var s=SALKUT[id];
+      h+='<div class="s"><div class="lbl">'+esc(s.nimi)+'</div>'+
+         '<div class="v">'+e0(s.arvo)+'</div>'+
+         '<div class="d">osakkeita '+e0(s.osakkeet)+' · käteistä '+e0(s.kateinen)+'</div>'+
+         '<div class="d '+cls(s.paiva)+'"><b>'+signed(s.paiva)+'</b> eilen</div>'+
+         '<div class="d '+cls(s.tulos)+'">'+signed(s.tulos)+' ('+signedPc(s.tuotto)+') vuoden alusta</div></div>';
+    });
+    /* Kolmas kortti on kahden muun summa, ei käteiskortti: aiemmin otsikkona luki
+       "Käteistä yhteensä", mutta muutosrivi kertoi salkkujen arvonmuutoksen. */
+    var ka=SALKUT.henkilo.kateinen+SALKUT.yhtio.kateinen,
+        ar=SALKUT.henkilo.arvo+SALKUT.yhtio.arvo,
+        pv=SALKUT.henkilo.paiva+SALKUT.yhtio.paiva,
+        tu=SALKUT.henkilo.tulos+SALKUT.yhtio.tulos;
+    h+='<div class="s"><div class="lbl">Salkut yhteensä</div>'+
+       '<div class="v">'+e0(ar)+'</div>'+
+       '<div class="d">osakkeita '+e0(ar-ka)+' · käteistä '+e0(ka)+
+         ' ('+pc1.format(ka/ar*100)+' %)</div>'+
+       '<div class="d '+cls(pv)+'"><b>'+signed(pv)+'</b> eilen</div>'+
+       '<div class="d '+cls(tu)+'">'+signed(tu)+' vuoden alusta</div></div>';
+    document.getElementById("luvut").innerHTML=h;
+  })();
+
+  /* ---------- päivän tapahtumat ----------
+     Täsmäytys: päivän tulos = osake-erien arvon muutos + kaikki muu. "Muu" lasketaan
+     jäännöksenä, joten rivi täsmää aina eikä sitä voi unohtaa päivittää. */
+  (function(){
+    var el=document.getElementById("tapahtumat"); if(!el) return;
+    var h='<table class="tasmays"><thead><tr><th>Salkku</th>'+
+          '<th class="n">Päivän tulos</th><th class="n">Osakkeet</th>'+
+          '<th class="n">Muut erät</th></tr></thead><tbody>';
+    JARJESTYS.forEach(function(id){
+      var s=SALKUT[id],
+          osakkeet=ERAT.filter(function(e){ return e.s===id; })
+                       .reduce(function(x,e){ return x+(e.e||0); },0),
+          muut=s.paiva-osakkeet;
+      h+='<tr><td>'+esc(s.nimi)+'</td>'+
+         '<td class="n '+clsE(s.paiva)+'"><b>'+signed(s.paiva)+'</b></td>'+
+         '<td class="n '+clsE(osakkeet)+'">'+signed(osakkeet)+'</td>'+
+         '<td class="n '+clsE(muut)+'">'+signed(muut)+'</td></tr>';
+    });
+    h+='</tbody></table>'+
+       '<p><b>”Muut erät”</b> on kaikki se, mikä ei ole avoin osakepositio: käteisen '+
+       'valuuttakurssin muutos, osingot, kulut ja myytyjen osakkeiden kaupat. Ne eivät näy '+
+       'alempana olevassa osakeluettelossa, joten ilman tätä riviä päivän tulos ja '+
+       'osakkeiden summa näyttäisivät olevan keskenään ristiriidassa.</p>';
+    TAPAHTUMAT.forEach(function(t){ h+='<p>'+esc(t)+'</p>'; });
+    if(KAUPAT && KAUPAT.rivit && KAUPAT.rivit.length){
+      var summa=KAUPAT.rivit.reduce(function(x,r){ return x+r[4]; },0);
+      h+='<div class="kaupat"><div class="joh-otsikko">'+
+         esc(KAUPAT.lohko || "Päivän johdannaiskaupat")+' · '+
+         esc(SALKUT[KAUPAT.salkku].nimi)+'</div>'+
+         '<p class="kaupat-seli">'+esc(KAUPAT.otsikko)+'. '+esc(KAUPAT.seli)+'</p>'+
+         '<table class="tasmays"><thead><tr><th>Instrumentti</th><th>Suunta</th>'+
+         '<th class="n">Avattu</th><th class="n">Suljettu</th>'+
+         '<th class="n">Tulos</th></tr></thead><tbody>';
+      KAUPAT.rivit.forEach(function(r){
+        h+='<tr><td>'+esc(r[0])+'</td><td>'+esc(r[1])+'</td>'+
+           '<td class="n">'+num2.format(r[2])+'</td>'+
+           '<td class="n">'+num2.format(r[3])+'</td>'+
+           '<td class="n '+clsE(r[4])+'">'+(r[4]>0?"+":"−")+
+             num2.format(Math.abs(r[4]))+' €</td></tr>';
+      });
+      h+='<tr class="kaupat-summa"><td>'+(KAUPAT.rivit.length===1 ? "Yhteensä 1 kauppa"
+           : "Yhteensä "+KAUPAT.rivit.length+" kauppaa")+'</td>'+
+         '<td></td><td class="n"></td><td class="n"></td>'+
+         '<td class="n '+clsE(summa)+'"><b>'+(summa>0?"+":"−")+
+           num2.format(Math.abs(summa))+' €</b></td></tr>'+
+         '</tbody></table></div>';
+    }
+    h+='<div class="joh"><div class="joh-otsikko">Johdannaiset vuoden alusta</div>';
+    JARJESTYS.forEach(function(id){
+      var rivit=JOHDANNAISET[id]; if(!rivit || !rivit.length) return;
+      var summa=rivit.reduce(function(x,r){ return x+r[1]; },0);
+      h+='<div class="joh-rivi"><span class="joh-nimi">'+esc(SALKUT[id].nimi)+'</span>'+
+         rivit.map(function(r){
+           return '<span class="joh-osa">'+esc(r[0])+' <b class="'+clsE(r[1])+'">'+
+                  signed(r[1])+'</b></span>'; }).join("")+
+         (rivit.length>1 ? '<span class="joh-osa joh-summa">yhteensä <b class="'+
+            clsE(summa)+'">'+signed(summa)+'</b></span>' : '')+'</div>';
+    });
+    h+='</div><p>Johdannaisluvut ovat koko vuoden tuloksia, eivät päivän. Optioluku on '+
+       'maksettujen ja saatujen preemioiden erotus; yhtiöllä on yhä yksi osto-optio auki, '+
+       'ja sen arvo näkyy osakeluettelossa omana rivinään. '+esc(TEKSTIT.johdannaiset)+
+       '</p>';
+    el.innerHTML=h;
+  })();
+
+  /* ---------- viikkoyhteenveto ----------
+     Vain lauantain päivityksessä. Viikon tulos = tilin arvon muutos − viikon nettosiirrot:
+     siirretty raha ei ole tuottoa, ja jos salkkuun on vuoden aikana siirretty rahaa,
+     pelkkä arvon ero olisi harhaanjohtava. Prosentti on viikon alun arvosta
+     laskettu yksinkertainen muutos, ei aikapainotettu tuotto — se on oikein vain kun
+     viikolla ei ole siirtoja, ja siirrot näkyvät siksi omana lukunaan taulukon alla. */
+  (function(){
+    if(typeof VIIKKO==="undefined" || !VIIKKO) return;
+    var pan=document.getElementById("viikkoPaneeli"), el=document.getElementById("viikko");
+    if(!pan || !el) return;
+    var ots=document.getElementById("viikkoOtsikko");
+    if(ots && VIIKKO.otsikko) ots.textContent=VIIKKO.otsikko;
+    var h='<table class="tasmays"><thead><tr><th>Salkku</th>'+
+          '<th class="n">Viikon alussa</th><th class="n">Viikon lopussa</th>'+
+          '<th class="n">Viikon tulos</th><th class="n">Muutos&nbsp;%</th>'+
+          '</tr></thead><tbody>';
+    var ya=0, yl=0, yt=0, siirtojaYht=0;
+    VIIKKO.rivit.forEach(function(r){
+      var id=r[0], alku=r[1], loppu=r[2], siirrot=r[3]||0;
+      var tulos=loppu-alku-siirrot, pros=alku ? tulos/alku*100 : 0;
+      ya+=alku; yl+=loppu; yt+=tulos; siirtojaYht+=siirrot;
+      h+='<tr><td>'+esc(SALKUT[id].nimi)+'</td>'+
+         '<td class="n">'+e0(alku)+'</td>'+
+         '<td class="n">'+e0(loppu)+'</td>'+
+         '<td class="n '+clsE(tulos)+'"><b>'+signed(tulos)+'</b></td>'+
+         '<td class="n '+cls(pros)+'">'+signedPc(pros)+'</td></tr>';
+    });
+    var yp = ya ? yt/ya*100 : 0;
+    h+='<tr class="summa-rivi"><td>Molemmat salkut</td>'+
+       '<td class="n">'+e0(ya)+'</td><td class="n">'+e0(yl)+'</td>'+
+       '<td class="n '+clsE(yt)+'"><b>'+signed(yt)+'</b></td>'+
+       '<td class="n '+cls(yp)+'">'+signedPc(yp)+'</td></tr></tbody></table>';
+    h+='<p><b>Viikon tulos on tilin arvon muutos miinus viikolla siirretty raha.</b> '+
+       'Siirretty raha kasvattaa salkun arvoa mutta ei ole tuottoa, joten pelkkä arvon ero '+
+       'olisi harhaanjohtava. Tällä viikolla siirtoja oli '+e0(siirtojaYht)+
+       (Math.abs(siirtojaYht)<0.5
+         ? ', joten luvut ovat samat kummalla tavalla tahansa. Prosentti on laskettu '+
+           'viikon alun arvosta.'
+         : ', ja se on vähennetty viikon tuloksesta. Prosentti on silti laskettu viikon '+
+           'alun arvosta, joten se on vain suuntaa antava siinä salkussa, johon rahaa on '+
+           'viikon aikana siirretty.')+'</p>';
+    (VIIKKO.tekstit||[]).forEach(function(t){ h+='<p>'+esc(t)+'</p>'; });
+    el.innerHTML=h;
+    pan.hidden=false;
+  })();
+
+  /* ---------- kehityskäyrä ----------
+     Kumulatiivinen tuotto vuoden alusta kunkin kuukauden lopussa. Viimeinen piste on
+     KULUVA KUUKAUSI KESKEN: se on tuoreimman päivän luku, ei kuun loppu. Siksi se
+     piirretään katkoviivalla ja renkaalla — muuten lukija luulisi kuukauden päättyneen.
+     Tilikohtaiset ja yhtiön prosentit ovat raporttien omia aikapainotettuja lukuja;
+     myös henkilökohtaisen salkun yhdistetty luku on nyt raportin oma aikapainotettu luku. */
+  var KUUKAUDET = ["31.12.","tammi","helmi","maalis","huhti","touko","kesä","heinä","elo",
+                   "syys","loka","marras","21.12."];
+  var KESKEN = KUUKAUDET.length-1;
+
+  var SARJA = {
+    henkilo: {
+      lyhyt:"Henkilö", vari:"--sarja-1",
+      pros: [0,1.43,3.15,1.13,10.80,16.29,14.30,11.84,17.20,19.52,15.83,6.46,5.25],
+      tulos:[0,2208.11,4851.29,1735.95,16621.87,25074.03,22018.57,18232.64,26469.58,
+             30043.11,24371.20,9942.80,8078.22],
+      arvo: [153934.15,156142.25,158785.43,155670.10,170556.02,179008.18,175952.72,
+             172166.79,180403.72,183977.25,178289.72,163867.16,162002.58]
+    },
+    yhtio: {
+      lyhyt:"Yhtiö", vari:"--sarja-2",
+      pros: [0,-5.48,-7.91,-14.60,-10.06,-8.47,-16.18,-15.93,-12.25,-12.57,-15.05,-16.72,-17.77],
+      tulos:[0,-2285.00,-3294.38,-6082.52,-4261.88,-3425.14,-7487.58,-7199.04,-4482.10,
+             -4920.63,-8144.29,-10143.14,-10908.74],
+      arvo: [41671.97,39386.97,38377.59,35589.45,47410.09,48246.83,44184.39,54455.30,
+             87172.24,101733.71,108479.44,116480.59,165714.99]
+    }
+  };
+
+  var KAAVIOT={}, kvId=0;
+
+  function akseliLuku(v){
+    return (Math.abs(v-Math.round(v))<1e-9 ? String(Math.round(v)) : pc1.format(v))+" %";
+  }
+  function akseliAskel(span){
+    var e=[1,2,2.5,5,10,20,25,50];
+    for(var i=0;i<e.length;i++){ if(span/e[i]<=6) return e[i]; }
+    return 100;
+  }
+
+  function kaavio(sarjat){
+    var id="kv"+(++kvId); KAAVIOT[id]=sarjat;
+    var leg='<div class="legenda">'+sarjat.map(function(s){
+          return '<span><i style="background:var('+s.vari+')"></i>'+esc(s.lyhyt)+'</span>'; }).join("")+
+        '<span><i class="kesken"></i>kuluva kuukausi kesken</span></div>';
+    return leg+'<div class="kaavio" id="'+id+'"><div class="tip"></div></div>';
+  }
+
+  function svgKaavio(sarjat, W){
+    if(!W || W<240) W=900;
+    var kapea=W<540, H=kapea?236:300;
+    var padL=46, padR=kapea?72:104, padT=16, padB=34, n=KUUKAUDET.length;
+    var kaikki=[]; sarjat.forEach(function(s){ kaikki=kaikki.concat(s.pros); });
+    var lo=Math.min.apply(null,kaikki), hi=Math.max.apply(null,kaikki);
+    var askel=akseliAskel(hi-lo);
+    var yLo=Math.floor(Math.min(lo,0)/askel)*askel, yHi=Math.ceil(Math.max(hi,0)/askel)*askel;
+    if(yHi===yLo) yHi=yLo+askel;
+    var pw=W-padL-padR, ph=H-padT-padB;
+    function X(i){ return padL+i*pw/(n-1); }
+    function Y(v){ return padT+(yHi-v)/(yHi-yLo)*ph; }
+    var o=['<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Tuoton kehitys kuukausittain vuoden alusta">'];
+    for(var v=yLo; v<=yHi+1e-9; v+=askel){
+      var nolla=Math.abs(v)<1e-9;
+      o.push('<line class="'+(nolla?"zl":"gl")+'" x1="'+padL+'" x2="'+(W-padR+(kapea?4:10))+
+        '" y1="'+Y(v).toFixed(1)+'" y2="'+Y(v).toFixed(1)+'"/>');
+      o.push('<text class="ax" x="'+(padL-8)+'" y="'+(Y(v)+4).toFixed(1)+'" text-anchor="end">'+
+        (nolla?"0":(v>0?"+":"−")+akseliLuku(Math.abs(v)))+'</text>');
+    }
+    var jaa=kapea?4:(W<760?2:1);
+    for(var i=0;i<n;i++){
+      if(i%jaa!==0 && i!==n-1) continue;
+      o.push('<text class="ax" x="'+X(i).toFixed(1)+'" y="'+(H-10)+'" text-anchor="middle">'+
+        esc(KUUKAUDET[i])+'</text>');
+    }
+    sarjat.forEach(function(s){
+      var col="var("+s.vari+")";
+      var d=s.pros.slice(0,KESKEN+1).map(function(p,i){
+        return (i?"L":"M")+X(i).toFixed(1)+" "+Y(p).toFixed(1); });
+      o.push('<path d="'+d.slice(0,KESKEN).join(" ")+'" fill="none" stroke="'+col+
+        '" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>');
+      o.push('<path d="M'+X(KESKEN-1).toFixed(1)+' '+Y(s.pros[KESKEN-1]).toFixed(1)+
+        ' L'+X(KESKEN).toFixed(1)+' '+Y(s.pros[KESKEN]).toFixed(1)+
+        '" fill="none" stroke="'+col+'" stroke-width="2" stroke-dasharray="4 3" stroke-linecap="round"/>');
+      s.pros.forEach(function(p,i){
+        var vika=(i===KESKEN);
+        o.push('<circle cx="'+X(i).toFixed(1)+'" cy="'+Y(p).toFixed(1)+'" r="'+(vika?4.5:3)+
+          '" fill="'+(vika?"var(--surface)":"var(--surface)")+'" stroke="'+col+'" stroke-width="'+(vika?2.5:2)+'"/>');
+      });
+      var lx=W-padR+(kapea?10:14);
+      var ly=Math.min(Math.max(Y(s.pros[KESKEN]),padT+14),H-padB-6);
+      if(!kapea) o.push('<text class="ax" x="'+lx+'" y="'+(ly-6).toFixed(1)+'">'+esc(s.lyhyt)+'</text>');
+      o.push('<text class="end" x="'+lx+'" y="'+(ly+(kapea?4:10)).toFixed(1)+'">'+
+        signedPc(s.pros[KESKEN])+'</text>');
+    });
+    o.push('<line class="cross" x1="0" x2="0" y1="'+padT+'" y2="'+(H-padB)+'" opacity="0"/>');
+    o.push('<rect class="hit" x="'+padL+'" y="'+padT+'" width="'+pw+'" height="'+ph+'"/>');
+    o.push('</svg>');
+    return { html:o.join(""), X:X, padL:padL, pw:pw, n:n, W:W };
+  }
+
+  function sidoHover(el, sarjat, geo){
+    var svg=el.querySelector("svg"), tip=el.querySelector(".tip"),
+        cross=svg.querySelector(".cross"), hit=svg.querySelector(".hit");
+    function pois(){ tip.style.opacity=0; cross.setAttribute("opacity","0"); }
+    function paalla(ev){
+      var box=svg.getBoundingClientRect(), sk=box.width/geo.W;
+      var i=Math.round(((ev.clientX-box.left)/sk-geo.padL)/geo.pw*(geo.n-1));
+      i=Math.max(0,Math.min(geo.n-1,i));
+      cross.setAttribute("x1",geo.X(i)); cross.setAttribute("x2",geo.X(i));
+      cross.setAttribute("opacity","1");
+      tip.innerHTML='<b>'+esc(i===0 ? KUUKAUDET[0]+(+TANAAN.slice(0,4)-1) : i===KESKEN
+                                   ? pvmFi(TANAAN)+" (kuukausi kesken)"
+                                   : KUUKAUDET[i]+"kuun loppu")+'</b>'+
+        sarjat.map(function(s){
+          return '<div><i style="display:inline-block;width:9px;height:9px;border-radius:2px;'+
+            'margin-right:6px;background:var('+s.vari+')"></i>'+esc(s.lyhyt)+
+            ' <span class="r">'+signedPc(s.pros[i])+'</span>'+
+            '<div class="dim r" style="font-size:0.92em">tulos '+signed(s.tulos[i])+
+            ' · arvo '+e0(s.arvo[i])+'</div></div>'; }).join("");
+      var lx=geo.X(i)*sk+14;
+      if(lx+tip.offsetWidth>box.width) lx=geo.X(i)*sk-tip.offsetWidth-14;
+      tip.style.left=Math.max(0,lx)+"px"; tip.style.top="28px"; tip.style.opacity=1;
+    }
+    hit.addEventListener("mousemove",paalla);
+    hit.addEventListener("mouseleave",pois);
+    svg.addEventListener("touchstart",function(e){ paalla(e.touches[0]); },{passive:true});
+    svg.addEventListener("touchmove",function(e){ paalla(e.touches[0]); },{passive:true});
+    svg.addEventListener("touchend",pois);
+  }
+
+  function piirraKaaviot(juuri, pakotettuLeveys){
+    juuri=juuri||document;
+    Array.prototype.forEach.call(juuri.querySelectorAll(".kaavio"),function(el){
+      var spec=KAAVIOT[el.id]; if(!spec) return;
+      var vanha=el.querySelector("svg"); if(vanha) vanha.parentNode.removeChild(vanha);
+      var geo=svgKaavio(spec, pakotettuLeveys || el.clientWidth);
+      el.insertAdjacentHTML("afterbegin", geo.html);
+      if(!pakotettuLeveys) sidoHover(el, spec, geo);
+    });
+  }
+  var rsT; window.addEventListener("resize",function(){
+    clearTimeout(rsT); rsT=setTimeout(function(){ piirraKaaviot(); },160); });
+
+  function pp(v){ return (v>0?"+":v<0?"−":"±")+pc1.format(Math.abs(v)); }
+
+  (function(){
+    var sarjat=[SARJA.henkilo, SARJA.yhtio];
+    document.getElementById("kehitys").innerHTML=kaavio(sarjat);
+    piirraKaaviot();
+    var h=SARJA.henkilo, y=SARJA.yhtio, e=KESKEN;
+    document.getElementById("kehitysSeli").innerHTML =
+      'Viimeinen piste on <b>kuluva kuukausi kesken</b>: se on tuoreimman päivän luku, ei '+
+      'joulukuun loppu, ja se liikkuu joka päivä. Katkoviiva merkitsee tämän.'+
+      ' Marraskuun lopusta henkilökohtainen salkku on muuttunut '+pp(h.pros[e]-h.pros[e-1])+
+      ' ja yhtiön salkku '+pp(y.pros[e]-y.pros[e-1])+' prosenttiyksikköä.'+
+      ' Prosentit ovat aikapainotettuja, joten yhtiön salkkuun vuoden aikana siirretyt '+
+      esc(TEKSTIT.siirrot)+' eivät näy niissä nousuna.';
+  })();
+
+  /* ---------- osingot vuoden alusta ----------
+     Osingot eivät ole avoimia positioita, joten ne eivät näy osakeluettelossa eivätkä
+     päivän tuloksessa muuna kuin käteisen lisäyksenä. Tämä lohko kertoo, paljonko
+     osinkoa on vuoden aikana maksettu ja paljonko siitä on mennyt veroon. */
+  (function(){
+    var el=document.getElementById("osingot"); if(!el) return;
+    var h='<table class="osinko-taulu"><thead><tr><th>Salkku ja tili</th>'+
+          '<th class="n">Osinko</th><th class="n">Vero</th><th class="n">Tilille jäi</th>'+
+          '</tr></thead><tbody>';
+    var kb=0, kv=0, kn=0;
+    JARJESTYS.forEach(function(id){
+      var rivit=OSINGOT[id]; if(!rivit || !rivit.length) return;
+      var b=0, v=0, n=0;
+      rivit.forEach(function(r){ b+=r[1]; v+=r[2]; n+=r[3]; });
+      kb+=b; kv+=v; kn+=n;
+      h+='<tr class="osinko-salkku"><td>'+esc(SALKUT[id].nimi)+'</td>'+
+         '<td class="n">'+e0(b)+'</td>'+
+         '<td class="n '+clsE(v)+'">'+signed(v)+'</td>'+
+         '<td class="n">'+e0(n)+'</td></tr>';
+      rivit.forEach(function(r){
+        h+='<tr class="osinko-tili"><td>'+esc(r[0])+'</td>'+
+           '<td class="n">'+e0(r[1])+'</td>'+
+           '<td class="n">'+(Math.abs(r[2])<0.5 ? "ei veroa" : signed(r[2]))+'</td>'+
+           '<td class="n">'+e0(r[3])+'</td></tr>';
+      });
+    });
+    h+='<tr class="osinko-summa"><td>Molemmat salkut</td>'+
+       '<td class="n">'+e0(kb)+'</td>'+
+       '<td class="n '+clsE(kv)+'">'+signed(kv)+'</td>'+
+       '<td class="n">'+e0(kn)+'</td></tr></tbody></table>';
+
+    h+='<div class="osinko-maksajat"><div class="joh-otsikko">Suurimmat maksajat vuoden alusta</div>';
+    JARJESTYS.forEach(function(id){
+      var m=OSINKO_MAKSAJAT[id]; if(!m || !m.length) return;
+      h+='<div class="joh-rivi"><span class="joh-nimi">'+esc(SALKUT[id].nimi)+'</span>'+
+         m.map(function(r){ return '<span class="joh-osa">'+esc(r[0])+' <b>'+
+            e0(r[1])+'</b></span>'; }).join("")+'</div>';
+    });
+    h+='</div>';
+
+    /* Verokohtelun ero lasketaan luvuista, jottei sitä tarvitse kirjoittaa käsin. */
+    var ost=null, muut=[0,0];
+    (OSINGOT.henkilo||[]).forEach(function(r){
+      if(/^Osakesäästötili/.test(r[0])) ost=r;
+      else { muut[0]+=r[1]; muut[1]+=r[2]; }
+    });
+    if(ost){
+      h+='<p><strong>Osakesäästötili on verotuksessa eri asemassa.</strong> Sille maksettiin '+
+         e0(ost[1])+' osinkoa eikä niistä peritty veroa lainkaan — osakesäästötilin '+
+         'sisällä tuotto verotetaan vasta kun rahaa nostetaan tililtä. Arvo-osuustilille '+
+         'maksetuista '+e0(muut[0])+' osingoista veroa meni sen sijaan '+
+         e0(Math.abs(muut[1]))+' eli '+pc1.format(Math.abs(muut[1])/muut[0]*100)+' %.</p>';
+    }
+    h+='<p>Luvut ovat vuoden alusta kertyneitä, eivät päivän. '+esc(TEKSTIT.osingot)+
+       ' Dollariosingot on muunnettu euroiksi kunkin maksun oman kirjauspäivän kurssilla, ei '+
+       'tämän päivän kurssilla. Osinko näkyy salkun arvossa käteisenä; se ei näy '+
+       'osakeluettelon tuottoprosenteissa.</p>';
+    el.innerHTML=h;
+  })();
+
+  /* ---------- positiot erissä ---------- */
+  /* Ryhmitellään tili JA osake, ei pelkkä osake: osakesäästötili ja arvo-osuustili
+     ovat verotuksellisesti eri asioita, ja sama osake voi olla kummallakin. */
+  function ryhmita(salkku){
+    var m={};
+    ERAT.filter(function(e){ return e.s===salkku; }).forEach(function(e){
+      var avain=e.t+"\u0000"+e.n;
+      (m[avain] = m[avain] || []).push(e);
+    });
+    return Object.keys(m).map(function(avain){
+      var nimi=avain.split("\u0000")[1];
+      var erat=m[avain].slice().sort(function(a,b){ return a.d<b.d?1:-1; });
+      var arvo=0, vt=0, kpl=0, kust=0, eilen=0, onEilen=false;
+      erat.forEach(function(e){ arvo+=e.v; vt+=e.w; kpl+=e.q; kust+=e.q*e.a;
+        if(e.e!=null){ eilen+=e.e; onEilen=true; } });
+      /* Yhden erän positiolla käytetään erän omaa prosenttia. Osakkeilla se on sama luku
+         kuin vt/(arvo−vt), mutta johdannaisella arvo ON tulos, jolloin jakolasku menisi
+         nollaan. */
+      var pros = erat.length===1 ? erat[0].p
+               : ((arvo-vt)!==0 ? vt/(arvo-vt)*100 : 0);
+      return { nimi:nimi, erat:erat, arvo:arvo, vt:vt, kpl:kpl, val:erat[0].c,
+               eilen:onEilen?eilen:null,
+               keski:kust/kpl, pros:pros,
+               tili:erat[0].t, uusin:erat[0].d };
+    }).sort(function(a,b){ return b.arvo-a.arvo; });
+  }
+
+  function piirraErat(){
+    var h="";
+    JARJESTYS.forEach(function(id){
+      var ryhmat=ryhmita(id);
+      h+='<div class="salkku-otsikko" style="--v:var('+SARJA[id].vari+')">'+
+         '<h3>'+esc(SALKUT[id].nimi)+'</h3>'+
+         '<span class="meta">'+ryhmat.length+' osaketta · '+
+         ERAT.filter(function(e){return e.s===id;}).length+' erää · osakkeita '+
+         e0(SALKUT[id].osakkeet)+'</span></div>';
+
+      h+='<table class="positiot"><thead><tr>'+
+         '<th>Osake</th>'+
+         '<th class="n sar-arvo">Arvo</th>'+
+         '<th class="n">Eilen</th>'+
+         '<th class="n sar-tuotto">Tuotto €</th>'+
+         '<th class="n">Tuotto %</th>'+
+         '</tr></thead><tbody>';
+
+      ryhmat.forEach(function(r){
+        var yksi = r.erat.length===1, e0r = r.erat[0];
+        /* Yhden erän positiosta ei tehdä omaa erärivia: se toistaisi saman luvun
+           kahdesti. Erän tiedot menevät silloin suoraan positiorivin alle. */
+        /* Hintaosa on omassa spanissaan, jotta se voidaan piilottaa puhelimessa —
+           muuten alaotsikko rivittyy kolmelle riville ja taulukko sotkeentuu. */
+        var alle = yksi
+          ? pvmFi(e0r.d)+' · '+num2.format(e0r.q).replace(",00","")+' kpl'+
+            '<span class="osa-hinta"> · '+num2.format(e0r.a)+' → '+
+            num2.format(e0r.h)+' '+esc(r.val)+'</span>'
+          : r.erat.length+' erää<span class="osa-hinta"> · keskihinta '+
+            num2.format(r.keski)+' '+esc(r.val)+'</span>';
+        if(id==="henkilo") alle += ' · '+esc(r.tili);
+
+        h+='<tr class="posi">'+
+           '<td><span class="nimi">'+esc(r.nimi)+'</span>'+
+             '<span class="alle">'+alle+'</span></td>'+
+           '<td class="n arvo sar-arvo">'+e0(r.arvo)+'</td>'+
+           '<td class="n eilen '+clsE(r.eilen)+'">'+(r.eilen!=null?signed(r.eilen):"—")+'</td>'+
+           '<td class="n tuotto sar-tuotto '+clsE(r.vt)+'">'+signed(r.vt)+'</td>'+
+           '<td class="n pros '+cls(r.vt)+'">'+signedPc(r.pros)+'</td>'+
+           '</tr>';
+
+        if(!yksi) r.erat.forEach(function(e){
+          h+='<tr class="era">'+
+             '<td class="era-nimi">'+pvmFi(e.d)+' · '+
+               num2.format(e.q).replace(",00","")+' kpl'+
+               '<span class="osa-hinta"> · <span class="mono">'+num2.format(e.a)+
+               ' → '+num2.format(e.h)+'</span></span></td>'+
+             '<td class="n sar-arvo">'+e0(e.v)+'</td>'+
+             '<td class="n '+clsE(e.e)+'">'+(e.e!=null?signed(e.e):"—")+'</td>'+
+             '<td class="n sar-tuotto '+clsE(e.w)+'">'+signed(e.w)+'</td>'+
+             '<td class="n pros '+cls(e.w)+'">'+signedPc(e.p)+'</td>'+
+             '</tr>';
+        });
+      });
+      h+='</tbody></table>';
+    });
+    document.getElementById("erat").innerHTML=h;
+  }
+  piirraErat();
+
+  /* ---------- havainnot ----------
+     Nämä lasketaan eristä joka kerta, eikä niitä ole kirjoitettu käsin:
+     jos luvut päivittyvät, havainnot päivittyvät mukana. */
+  function havainnot(){
+    var ulos=[];
+
+    /* 0. eilisen liikkeet: osakekohtaiset muutokset, suurimmat ensin */
+    (function(){
+      var liikkeet=[];
+      JARJESTYS.forEach(function(id){
+        ryhmita(id).forEach(function(r){
+          if(r.eilen!=null && Math.abs(r.eilen)>=1) liikkeet.push({ nimi:r.nimi, arvo:r.eilen });
+        });
+      });
+      if(!liikkeet.length) return;
+      liikkeet.sort(function(a,b){ return b.arvo-a.arvo; });
+      var yhteensa=SALKUT.henkilo.paiva+SALKUT.yhtio.paiva;
+      function kolme(lista){
+        return lista.map(function(x){ return esc(x.nimi)+" "+signed(x.arvo); }).join(" · ");
+      }
+      var nousu=liikkeet.filter(function(x){ return x.arvo>0; }).slice(0,3),
+          lasku=liikkeet.filter(function(x){ return x.arvo<0; }).slice(-3).reverse();
+      ulos.push({
+        t:"<b>Eilen salkut yhteensä "+signed(yhteensa)+".</b>",
+        sel:(nousu.length?"Nousussa eniten: "+kolme(nousu)+". ":"")+
+            (lasku.length?"Laskussa eniten: "+kolme(lasku)+".":"")+
+            " Erittely päivän tuloksesta on sivun alussa kohdassa Päivän tapahtumat." });
+    })();
+
+    /* 1. erät, jotka on avattu viimeisen kuukauden aikana ja ovat jo selvästi tappiolla */
+    var tuoreet=ERAT.filter(function(e){ return kkEro(e.d,TANAAN)<1 && e.p<=-8; })
+                    .sort(function(a,b){ return a.p-b.p; });
+    if(tuoreet.length){
+      ulos.push({ lippu:tuoreet[0].p<=-25, ikoni:"!",
+        t:"<b>"+tuoreet.length+(tuoreet.length===1?" erä, jonka avauspäivä on":" erää, joiden avauspäivä on")+
+          " viimeisen kuukauden sisällä, on yli 8 % tappiolla.</b>",
+        sel:tuoreet.map(function(e){
+          return esc(e.n)+" "+pvmFi(e.d)+", "+signedPc(e.p)+" ("+signed(e.w)+")"; }).join(" · ")+
+          " — avauspäivä ei kerro, milloin tappio on syntynyt." });
+    }
+
+    /* 2. osakkeet, joissa jokainen erä on tappiolla */
+    JARJESTYS.forEach(function(id){
+      var kaikkiTappiolla=ryhmita(id).filter(function(r){
+        return r.erat.length>1 && r.erat.every(function(e){ return e.p<0; }); });
+      if(kaikkiTappiolla.length){
+        ulos.push({ ikoni:"=",
+          t:"<b>"+esc(SALKUT[id].nimi)+": "+kaikkiTappiolla.length+
+            (kaikkiTappiolla.length===1?" osake, jossa jokainen":" osaketta, joissa jokainen")+
+            " erä on hankintahinnan alla.</b>",
+          sel:kaikkiTappiolla.map(function(r){
+            return esc(r.nimi)+" "+r.erat.length+" erää, keskihinta "+num2.format(r.keski)+
+                   " "+r.val+", nyt "+num2.format(r.erat[0].h)+" "+r.val+
+                   " ("+signed(r.vt)+")"; }).join(" · ") });
+      }
+    });
+
+    /* 3. osakkeet, joita on ostettu kolmesti tai useammin saman vuoden aikana */
+    JARJESTYS.forEach(function(id){
+      var usein=ryhmita(id).filter(function(r){
+        return r.erat.filter(function(e){ return e.d>=VUOSI_ALKU; }).length>=3; });
+      usein.forEach(function(r){
+        var e26=r.erat.filter(function(x){ return x.d>=VUOSI_ALKU; })
+                      .sort(function(a,b){ return a.d<b.d?-1:1; });
+        var nouseva=e26.every(function(x,i){ return i===0 || x.a>=e26[i-1].a; });
+        var laskeva=e26.every(function(x,i){ return i===0 || x.a<=e26[i-1].a; });
+        ulos.push({ ikoni:"3",
+          t:"<b>"+esc(r.nimi)+" on ostettu "+e26.length+" kertaa tänä vuonna"+
+            (nouseva ? ", joka kerta edellistä kalliimmalla" :
+             laskeva ? ", joka kerta edellistä halvemmalla" : "")+".</b>",
+          sel:e26.map(function(x){ return pvmFi(x.d)+" "+num2.format(x.a)+" "+x.c; }).join(" → ")+
+              " · nyt "+num2.format(e26[0].h)+" "+r.val+" · yhteensä "+signed(r.vt) });
+      });
+    });
+
+    /* 4. vanhat vs. tänä vuonna ostetut erät */
+    JARJESTYS.forEach(function(id){
+      var omat=ERAT.filter(function(e){ return e.s===id; });
+      var vanhat=omat.filter(function(e){ return e.d<VUOSI_ALKU; });
+      var uudet =omat.filter(function(e){ return e.d>=VUOSI_ALKU; });
+      if(!vanhat.length || !uudet.length) return;
+      function summa(a){ return a.reduce(function(x,e){ return x+e.w; },0); }
+      ulos.push({ ikoni:"·",
+        t:"<b>"+esc(SALKUT[id].nimi)+": ennen tätä vuotta ostetut erät ovat "+
+          signed(summa(vanhat))+", tänä vuonna ostetut "+signed(summa(uudet))+".</b>",
+        sel:vanhat.length+" vanhaa erää ja "+uudet.length+" tämän vuoden erää. "+
+            "Luku on erän tulos hankinnasta tähän päivään, joten vanhoilla erillä on "+
+            "ollut enemmän aikaa kertyä." });
+    });
+
+    /* 5. käteisen osuus */
+    JARJESTYS.forEach(function(id){
+      var s=SALKUT[id], osuus=s.kateinen/s.arvo*100;
+      if(osuus>=25) ulos.push({ ikoni:"€",
+        t:"<b>"+esc(s.nimi)+": käteistä "+e0(s.kateinen)+", eli "+pc1.format(osuus)+
+          " % salkun arvosta.</b>",
+        sel:"Käteinen ei tuota eikä häviä — se vetää salkun tuottoa kohti nollaa kumpaankin suuntaan." });
+    });
+
+    return ulos;
+  }
+
+  (function(){
+    var h=havainnot().map(function(x){
+      return '<div class="huomio'+(x.lippu?" liputettu":"")+'">'+
+        '<span class="t">'+x.t+(x.sel?'<span class="sel">'+x.sel+'</span>':'')+'</span></div>';
+    }).join("");
+    document.getElementById("huomiot").innerHTML = h ||
+      '<p>Eristä ei löytynyt huomautettavaa.</p>';
+  })();
+
+  /* ---------- tallennettavat osiot ---------- */
+  var db=null, saaKirjoittaa=null;
+  var tila=document.getElementById("tallennustila");
+  function kerro(teksti, virhe){
+    if(!tila) return;
+    tila.textContent=teksti||"";
+    tila.className="tila"+(virhe?" virhe":"");
+  }
+
+  var OSIOT={
+    rajat: {
+      kokoelma:"rajat", jarjestys:["nimi","asc"], tyhjiaRiveja:6,
+      otsikot:["Osake","Osta alle","Myy yli","Perustelu"],
+      solut:function(d){ return [esc(d.nimi||""),
+        d.osta?esc(d.osta)+" €":"—", d.myy?esc(d.myy)+" €":"—", esc(d.syy||"")]; },
+      tyhja:"Rajoja ei ole vielä kirjattu."
+    },
+    paatokset: {
+      kokoelma:"paatokset", jarjestys:["pvm","desc"], tyhjiaRiveja:5,
+      otsikot:["Päivä","Osake","Suunta","Määrä ja hinta","Miksi","Luovun jos"],
+      solut:function(d){ return [d.pvm?esc(pvmFi(d.pvm)):"—", esc(d.nimi||""),
+        esc(d.suunta||""), esc(d.maara||"—"), esc(d.syy||""), esc(d.ehto||"—")]; },
+      tyhja:"Päätöksiä ei ole vielä kirjattu."
+    }
+  };
+
+  function piirraOsio(avain, rivit, viesti){
+    var o=OSIOT[avain], el=document.getElementById(avain);
+    if(!el) return;                       /* osio voi olla piilotettu sivulta */
+    var h='<table><thead><tr>'+o.otsikot.map(function(t){
+      return '<th>'+esc(t)+'</th>'; }).join("")+
+      '<th class="vain-ruutu"></th></tr></thead><tbody>';
+    if(rivit && rivit.length){
+      rivit.forEach(function(r){
+        h+='<tr>'+o.solut(r.data).map(function(s){ return '<td>'+s+'</td>'; }).join("")+
+           '<td class="vain-ruutu">'+(saaKirjoittaa!==false
+             ? '<button type="button" class="poista" data-k="'+esc(avain)+
+               '" data-id="'+esc(r.id)+'" title="Poista rivi">poista</button>' : '')+'</td></tr>';
+      });
+    }
+    for(var i=0;i<o.tyhjiaRiveja;i++){
+      h+='<tr class="tyhja-rivi vain-paperi">'+o.otsikot.map(function(){
+        return '<td></td>'; }).join("")+'<td></td></tr>';
+    }
+    h+='</tbody></table>';
+    if(viesti) h+='<p>'+esc(viesti)+'</p>';
+    else if(!rivit || !rivit.length) h+='<p class="vain-ruutu">'+esc(o.tyhja)+
+      ' Paperille tulostuu joka tapauksessa tyhjät rivit käsin täytettäväksi.</p>';
+    el.innerHTML=h;
+  }
+
+  piirraOsio("rajat", [], null);
+  piirraOsio("paatokset", [], null);
+
+  document.addEventListener("click", function(ev){
+    var b=ev.target.closest && ev.target.closest(".poista"); if(!b || !db) return;
+    var avain=b.getAttribute("data-k"), id=b.getAttribute("data-id");
+    if(!window.confirm("Poistetaanko rivi?")) return;
+    db.collection(OSIOT[avain].kokoelma).doc(id).delete().then(function(){
+      kerro("Rivi poistettu.");
+    })["catch"](function(e){ kerro("Poisto ei onnistunut ("+e.code+").", true); });
+  });
+
+  function kuuntele(avain){
+    if(!document.getElementById(avain)) return;
+    var o=OSIOT[avain];
+    var odotus=setTimeout(function(){
+      kerro("Tallennettuja tietoja ei juuri nyt saada haettua.", true);
+    }, 10000);
+    db.collection(o.kokoelma).orderBy(o.jarjestys[0], o.jarjestys[1]).onSnapshot(
+      function(snap){
+        if(!snap.metadata.fromCache){ clearTimeout(odotus); kerro(""); }
+        piirraOsio(avain, snap.docs.map(function(d){
+          return { id:d.id, data:d.data()||{} }; }), null);
+      },
+      function(e){
+        clearTimeout(odotus);
+        kerro("Tallennettuja tietoja ei voitu lukea ("+e.code+").", true);
+      });
+  }
+
+  function lomake(avain, lomakeId, keraaKentat){
+    var f=document.getElementById(lomakeId); if(!f) return;
+    f.addEventListener("submit", function(ev){
+      ev.preventDefault();
+      if(!db){ kerro("Tallennus ei ole käytettävissä tässä näkymässä.", true); return; }
+      var data=keraaKentat();
+      if(!data) return;
+      var nappi=f.querySelector("button[type=submit]");
+      nappi.disabled=true; kerro("Tallennetaan…");
+      db.collection(OSIOT[avain].kokoelma).doc().set(data).then(function(){
+        f.reset(); kerro("Tallennettu.");
+        if(lomakeId==="paatosLomake") document.getElementById("pPvm").value=TANAAN;
+      })["catch"](function(e){
+        kerro(e.code==="invalid_argument"
+          ? "Tallennus ei onnistunut: tällä tunnuksella ei ole kirjoitusoikeutta sivulle."
+          : "Tallennus ei onnistunut ("+e.code+").", true);
+      }).then(function(){ nappi.disabled=false; });
+    });
+  }
+
+  function arvo(id){ return (document.getElementById(id).value||"").trim(); }
+
+  lomake("rajat","rajaLomake", function(){
+    var n=arvo("rNimi"); if(!n) return null;
+    return { nimi:n, osta:arvo("rOsta"), myy:arvo("rMyy"), syy:arvo("rSyy"),
+             paivitetty:new Date().toISOString() };
+  });
+  lomake("paatokset","paatosLomake", function(){
+    var n=arvo("pNimi"), s=arvo("pSyy"); if(!n || !s) return null;
+    return { pvm:arvo("pPvm")||TANAAN, nimi:n, suunta:arvo("pSuunta"),
+             maara:arvo("pMaara"), syy:s, ehto:arvo("pEhto"),
+             kirjattu:new Date().toISOString() };
+  });
+
+  (function(){ var pv=document.getElementById("pPvm"); if(pv) pv.value=TANAAN; })();
+
+  var tarvitaanTallennus = !!(document.getElementById("rajat") || document.getElementById("paatokset"));
+
+  if(tarvitaanTallennus && window.claude && typeof window.claude.use==="function"){
+    window.claude.use("user").then(function(u){
+      if(!u) return null;
+      return u.can("data.write");
+    }).then(function(v){
+      saaKirjoittaa = (v===null || v===undefined) ? null : v;
+      if(saaKirjoittaa===false){
+        Array.prototype.forEach.call(document.querySelectorAll(".lomake"),function(f){
+          f.style.display="none"; });
+        kerro("Sinulla on lukuoikeus: rajat ja päätökset näkyvät, mutta et voi muokata niitä.");
+      }
+    })["catch"](function(){});
+
+    window.claude.use("db").then(function(d){
+      db=d;
+      if(!db){
+        kerro("Tallennus ei ole käytettävissä tässä näkymässä — tulosta sivu ja täytä käsin.", true);
+        Array.prototype.forEach.call(document.querySelectorAll(".lomake"),function(f){
+          f.style.display="none"; });
+        return;
+      }
+      kuuntele("rajat"); kuuntele("paatokset");
+    })["catch"](function(){ kerro("Tallennusta ei saatu käyttöön.", true); });
+  } else {
+    Array.prototype.forEach.call(document.querySelectorAll(".lomake"),function(f){
+      f.style.display="none"; });
+  }
+
+
+})();
+</script>
+
+</body></html>
