@@ -645,29 +645,17 @@ footer p { margin:0 0 7px; }
      KULUVA KUUKAUSI KESKEN: se on tuoreimman päivän luku, ei kuun loppu. Siksi se
      piirretään katkoviivalla ja renkaalla — muuten lukija luulisi kuukauden päättyneen.
      Tilikohtaiset ja yhtiön prosentit ovat raporttien omia aikapainotettuja lukuja;
-     myös henkilökohtaisen salkun yhdistetty luku on nyt raportin oma aikapainotettu luku. */
-  var KUUKAUDET = ["31.12.","tammi","helmi","maalis","huhti","touko","kesä","heinä","elo",
-                   "syys","loka","marras","30.12."];
-  var KESKEN = KUUKAUDET.length-1;
+     myös henkilökohtaisen salkun yhdistetty luku on nyt raportin oma aikapainotettu luku.
 
-  var SARJA = {
-    henkilo: {
-      lyhyt:"Henkilö", vari:"--sarja-1",
-      pros: [0,1.43,3.15,1.13,10.80,16.29,14.30,11.84,17.20,19.52,15.83,6.46,6.66],
-      tulos:[0,2208.11,4851.29,1735.95,16621.87,25074.03,22018.57,18232.64,26469.58,
-             30043.11,24371.20,9942.80,10249.31],
-      arvo: [153934.15,156142.25,158785.43,155670.10,170556.02,179008.18,175952.72,
-             172166.79,180403.72,183977.25,178289.72,163867.16,164173.67]
-    },
-    yhtio: {
-      lyhyt:"Yhtiö", vari:"--sarja-2",
-      pros: [0,-5.48,-7.91,-14.60,-10.06,-8.47,-16.18,-15.93,-12.25,-12.57,-15.05,-16.72,-16.74],
-      tulos:[0,-2285.00,-3294.38,-6082.52,-4261.88,-3425.14,-7487.58,-7199.04,-4482.10,
-             -4920.63,-8144.29,-10143.14,-8836.50],
-      arvo: [41671.97,39386.97,38377.59,35589.45,47410.09,48246.83,44184.39,54455.30,
-             87172.24,101733.71,108479.44,116480.59,167787.23]
-    }
-  };
+     KUUKAUDET ja SARJA siirrettiin datalohkoon 31.12.2026. Ne olivat ainoat luvut, jotka
+     olivat jääneet runkoon, ja koska käyrän viimeinen piste muuttuu joka päivä, kloonattua
+     runkoa oli paikattava seitsemällä merkkijonokorvauksella ennen jokaista ajoa. Jos
+     paikkaus unohtui, sivu julkaistiin niin että kortit näyttivät oikean päivän luvut mutta
+     käyrän viimeinen piste edellisen — eikä mikään tarkistuslasku huomauttanut siitä.
+
+     KESKEN jää tänne, koska se on johdettu kaava eikä luku: keskeneräinen piste on aina
+     sarjan viimeinen. */
+  var KESKEN = KUUKAUDET.length-1;
 
   var KAAVIOT={}, kvId=0;
 

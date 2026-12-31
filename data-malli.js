@@ -52,3 +52,24 @@
     johdannaiset: "Virke johdannaislukujen muutoksesta.",
     osingot: "Virke päivän osingoista."
   };
+
+  /* Kehityskäyrän kuukausisarja (siirretty rungosta datalohkoon 31.12.2026).
+     Ensimmäinen piste on edellisen vuoden viimeinen päivä ja sen tuotto on aina 0.
+     Viimeinen piste on kuluva päivä, ei kuun loppu — runko piirtää sen katkoviivalla
+     ja renkaalla. KESKEN lasketaan rungossa: KUUKAUDET.length-1. */
+  var KUUKAUDET = ["31.12.","tammi","helmi","maalis"];
+
+  var SARJA = {
+    henkilo: {
+      lyhyt:"Henkilö", vari:"--sarja-1",      /* selitteen nimi ja viivan väri */
+      pros: [0, 1.50, 3.00, 2.40],            /* aikapainotettu tuotto-% raportista */
+      tulos:[0, 1500.00, 3000.00, 2400.00],   /* vuoden tulos euroina */
+      arvo: [100000.00, 101500.00, 103000.00, 102400.00]
+    },
+    yhtio: {
+      lyhyt:"Yhtiö", vari:"--sarja-2",
+      pros: [0, -1.00, -2.00, -1.60],
+      tulos:[0, -500.00, -1000.00, -800.00],
+      arvo: [50000.00, 49500.00, 49000.00, 49200.00]
+    }
+  };
