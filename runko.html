@@ -140,9 +140,35 @@ h1 { font-family:"Source Serif 4",Georgia,serif; font-size:clamp(1.9rem,1.4rem+1
 .joh-nimi { font-weight:600; min-width:13.5em; }
 .joh-osa { color:var(--ink-2); font-variant-numeric:tabular-nums; white-space:nowrap; }
 .joh-summa { color:var(--ink); }
+
+/* Päivän tapahtumien jäsennys (lisätty 31.12.2026, Jannen pyynnöstä).
+   Aiemmin TAPAHTUMAT oli pelkkiä kappaleita, joissa kymmenet eurot ja hintaliikkeet
+   olivat virkkeiden sisällä — Janne: "yksi iso massa, varsin raskas lukea".
+   Nyt kappaleen voi antaa oliona, jolloin lukijalle jää lyhyt johdantovirke ja sen
+   alle luettelo, jossa nimi, euroluku ja hintaliike ovat omissa sarakkeissaan.
+   Pelkkä merkkijono toimii yhä kappaleena, joten vanha datamuoto ei rikkoudu. */
+/* Tapahtumalohkon osat olivat ennen kiinni toisissaan, koska .panel p { margin:0 }
+   ja #tapahtumat on yksi flex-alkio. Siitä syntyi osa "yhden massan" vaikutelmasta,
+   erityisesti tulosteessa, jossa riviväli on tiukempi. */
+#tapahtumat { display:flex; flex-direction:column; gap:11px; }
+.tap-lohko { margin:3px 0 0; }
+.tap-otsikko { font-size:0.74em; letter-spacing:0.07em; text-transform:uppercase;
+  color:var(--muted); font-weight:600; margin-bottom:3px; }
+.tap-johdanto { margin:0 0 7px !important; }
+.tap-lista { list-style:none; margin:0; padding:0; font-size:0.94em; }
+.tap-lista li { display:grid; grid-template-columns:14.5em 5.8em 1fr; gap:0 12px;
+  align-items:baseline; padding:3px 0; border-bottom:1px solid var(--line); }
+.tap-lista li:last-child { border-bottom:none; }
+.tap-nimi { font-weight:600; }
+.tap-luku { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.tap-seli { color:var(--ink-2); }
+.tap-teksti { grid-column:1 / -1; color:var(--ink-2); }
+.tap-loppu { margin:7px 0 0 !important; }
 @media (max-width:540px) {
   .tasmays { font-size:0.84em; }
   .joh-nimi { min-width:100%; }
+  .tap-lista li { grid-template-columns:1fr 5.6em; }
+  .tap-seli { grid-column:1 / -1; font-size:0.92em; }
 }
 
 /* --- viikkoyhteenveto ---
@@ -268,8 +294,8 @@ footer p { margin:0 0 7px; }
   .ryhma, .huomio, .luvut, .era, .kaavio { break-inside:avoid; page-break-inside:avoid; }
   .kaavio .cross, .kaavio .hit, .tip { display:none !important; }
   .legenda { break-after:avoid; page-break-after:avoid; }
-  tr, .panel-head { break-inside:avoid; page-break-inside:avoid; }
-  h1, h2, h3, .panel-head, .ryhma-otsikko, .salkku-otsikko { break-after:avoid; page-break-after:avoid; }
+  tr, .panel-head, .tap-lista li { break-inside:avoid; page-break-inside:avoid; }
+  h1, h2, h3, .panel-head, .ryhma-otsikko, .salkku-otsikko, .tap-otsikko { break-after:avoid; page-break-after:avoid; }
   .salkku-otsikko { break-before:auto; margin-top:16px; }
   thead { display:table-header-group; }
   p { orphans:3; widows:3; }
@@ -502,7 +528,31 @@ footer p { margin:0 0 7px; }
        'valuuttakurssin muutos, osingot, kulut ja myytyjen osakkeiden kaupat. Ne eivät näy '+
        'alempana olevassa osakeluettelossa, joten ilman tätä riviä päivän tulos ja '+
        'osakkeiden summa näyttäisivät olevan keskenään ristiriidassa.</p>';
-    TAPAHTUMAT.forEach(function(t){ h+='<p>'+esc(t)+'</p>'; });
+    /* Kappale voi olla merkkijono (vanha muoto) tai olio
+       { otsikko, johdanto, kohdat:[[nimi, euroa|null, selite]|"teksti"], loppu }.
+       Luvut tulevat omaan sarakkeeseensa, jotta lukija voi silmäillä ne läpi
+       joutumatta lukemaan niitä virkkeiden sisältä. */
+    TAPAHTUMAT.forEach(function(t){
+      if(typeof t === "string"){ h+='<p>'+esc(t)+'</p>'; return; }
+      h+='<div class="tap-lohko">';
+      if(t.otsikko)  h+='<div class="tap-otsikko">'+esc(t.otsikko)+'</div>';
+      if(t.johdanto) h+='<p class="tap-johdanto">'+esc(t.johdanto)+'</p>';
+      if(t.kohdat && t.kohdat.length){
+        h+='<ul class="tap-lista">';
+        t.kohdat.forEach(function(k){
+          if(typeof k === "string"){
+            h+='<li><span class="tap-teksti">'+esc(k)+'</span></li>'; return;
+          }
+          h+='<li><span class="tap-nimi">'+esc(k[0])+'</span>'+
+             '<span class="tap-luku '+clsE(k[1])+'">'+
+               (k[1]==null ? '' : signed(k[1]))+'</span>'+
+             '<span class="tap-seli">'+esc(k[2]||"")+'</span></li>';
+        });
+        h+='</ul>';
+      }
+      if(t.loppu) h+='<p class="tap-loppu">'+esc(t.loppu)+'</p>';
+      h+='</div>';
+    });
     if(KAUPAT && KAUPAT.rivit && KAUPAT.rivit.length){
       var summa=KAUPAT.rivit.reduce(function(x,r){ return x+r[4]; },0);
       h+='<div class="kaupat"><div class="joh-otsikko">'+
@@ -597,25 +647,25 @@ footer p { margin:0 0 7px; }
      Tilikohtaiset ja yhtiön prosentit ovat raporttien omia aikapainotettuja lukuja;
      myös henkilökohtaisen salkun yhdistetty luku on nyt raportin oma aikapainotettu luku. */
   var KUUKAUDET = ["31.12.","tammi","helmi","maalis","huhti","touko","kesä","heinä","elo",
-                   "syys","loka","marras","21.12."];
+                   "syys","loka","marras","30.12."];
   var KESKEN = KUUKAUDET.length-1;
 
   var SARJA = {
     henkilo: {
       lyhyt:"Henkilö", vari:"--sarja-1",
-      pros: [0,1.43,3.15,1.13,10.80,16.29,14.30,11.84,17.20,19.52,15.83,6.46,5.25],
+      pros: [0,1.43,3.15,1.13,10.80,16.29,14.30,11.84,17.20,19.52,15.83,6.46,6.66],
       tulos:[0,2208.11,4851.29,1735.95,16621.87,25074.03,22018.57,18232.64,26469.58,
-             30043.11,24371.20,9942.80,8078.22],
+             30043.11,24371.20,9942.80,10249.31],
       arvo: [153934.15,156142.25,158785.43,155670.10,170556.02,179008.18,175952.72,
-             172166.79,180403.72,183977.25,178289.72,163867.16,162002.58]
+             172166.79,180403.72,183977.25,178289.72,163867.16,164173.67]
     },
     yhtio: {
       lyhyt:"Yhtiö", vari:"--sarja-2",
-      pros: [0,-5.48,-7.91,-14.60,-10.06,-8.47,-16.18,-15.93,-12.25,-12.57,-15.05,-16.72,-17.77],
+      pros: [0,-5.48,-7.91,-14.60,-10.06,-8.47,-16.18,-15.93,-12.25,-12.57,-15.05,-16.72,-16.74],
       tulos:[0,-2285.00,-3294.38,-6082.52,-4261.88,-3425.14,-7487.58,-7199.04,-4482.10,
-             -4920.63,-8144.29,-10143.14,-10908.74],
+             -4920.63,-8144.29,-10143.14,-8836.50],
       arvo: [41671.97,39386.97,38377.59,35589.45,47410.09,48246.83,44184.39,54455.30,
-             87172.24,101733.71,108479.44,116480.59,165714.99]
+             87172.24,101733.71,108479.44,116480.59,167787.23]
     }
   };
 
