@@ -642,8 +642,9 @@ footer p { margin:0 0 7px; }
 
   /* ---------- kehityskäyrä ----------
      Kumulatiivinen tuotto vuoden alusta kunkin kuukauden lopussa. Viimeinen piste on
-     KULUVA KUUKAUSI KESKEN: se on tuoreimman päivän luku, ei kuun loppu. Siksi se
+     yleensä KULUVA KUUKAUSI KESKEN: se on tuoreimman päivän luku, ei kuun loppu. Siksi se
      piirretään katkoviivalla ja renkaalla — muuten lukija luulisi kuukauden päättyneen.
+     Kuun vaihteen ajossa piste on sen sijaan valmis: ks. VIIMEINEN_VALMIS alla.
      Tilikohtaiset ja yhtiön prosentit ovat raporttien omia aikapainotettuja lukuja;
      myös henkilökohtaisen salkun yhdistetty luku on nyt raportin oma aikapainotettu luku.
 
@@ -653,9 +654,22 @@ footer p { margin:0 0 7px; }
      paikkaus unohtui, sivu julkaistiin niin että kortit näyttivät oikean päivän luvut mutta
      käyrän viimeinen piste edellisen — eikä mikään tarkistuslasku huomauttanut siitä.
 
-     KESKEN jää tänne, koska se on johdettu kaava eikä luku: keskeneräinen piste on aina
-     sarjan viimeinen. */
+     KESKEN jää tänne, koska se on johdettu kaava eikä luku: viimeinen piste on aina
+     sarjan viimeinen.
+
+     VIIMEINEN_VALMIS (datalohkosta, lisätty 1.1.2027 Jannen pyynnöstä) kertoo, onko
+     viimeinen piste VALMIS KUUKAUSI vai kuluva päivä. Kuun vaihteen ajossa sivun luvut
+     ovat kuukauden viimeiseltä pörssipäivältä, jolloin piste on päätöstulos eikä se enää
+     liiku: silloin katkoviiva, rengas, selitteen rivi ja kuvatekstin "kesken" jäävät pois.
+     Oletus on epätosi, joten datatiedosto ilman lippua toimii kuten ennenkin. */
   var KESKEN = KUUKAUDET.length-1;
+  var VALMIS = (typeof VIIMEINEN_VALMIS !== "undefined") && VIIMEINEN_VALMIS === true;
+
+  /* Kuukausien nimet johdetaan sivun päiväyksestä, jotta kuvatekstissä ei lue
+     kovakoodattua kuukautta. Ennen siinä luki aina "joulukuun loppu" ja "Marraskuun
+     lopusta" — oikein vain joulukuussa. */
+  var KKNIMET = ["tammi","helmi","maalis","huhti","touko","kesä","heinä","elo","syys",
+                 "loka","marras","joulu"];
 
   var KAAVIOT={}, kvId=0;
 
@@ -672,7 +686,7 @@ footer p { margin:0 0 7px; }
     var id="kv"+(++kvId); KAAVIOT[id]=sarjat;
     var leg='<div class="legenda">'+sarjat.map(function(s){
           return '<span><i style="background:var('+s.vari+')"></i>'+esc(s.lyhyt)+'</span>'; }).join("")+
-        '<span><i class="kesken"></i>kuluva kuukausi kesken</span></div>';
+        (VALMIS ? "" : '<span><i class="kesken"></i>kuluva kuukausi kesken</span>')+'</div>';
     return leg+'<div class="kaavio" id="'+id+'"><div class="tip"></div></div>';
   }
 
@@ -706,13 +720,13 @@ footer p { margin:0 0 7px; }
       var col="var("+s.vari+")";
       var d=s.pros.slice(0,KESKEN+1).map(function(p,i){
         return (i?"L":"M")+X(i).toFixed(1)+" "+Y(p).toFixed(1); });
-      o.push('<path d="'+d.slice(0,KESKEN).join(" ")+'" fill="none" stroke="'+col+
+      o.push('<path d="'+d.slice(0, VALMIS?KESKEN+1:KESKEN).join(" ")+'" fill="none" stroke="'+col+
         '" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>');
-      o.push('<path d="M'+X(KESKEN-1).toFixed(1)+' '+Y(s.pros[KESKEN-1]).toFixed(1)+
+      if(!VALMIS) o.push('<path d="M'+X(KESKEN-1).toFixed(1)+' '+Y(s.pros[KESKEN-1]).toFixed(1)+
         ' L'+X(KESKEN).toFixed(1)+' '+Y(s.pros[KESKEN]).toFixed(1)+
         '" fill="none" stroke="'+col+'" stroke-width="2" stroke-dasharray="4 3" stroke-linecap="round"/>');
       s.pros.forEach(function(p,i){
-        var vika=(i===KESKEN);
+        var vika=(i===KESKEN && !VALMIS);
         o.push('<circle cx="'+X(i).toFixed(1)+'" cy="'+Y(p).toFixed(1)+'" r="'+(vika?4.5:3)+
           '" fill="'+(vika?"var(--surface)":"var(--surface)")+'" stroke="'+col+'" stroke-width="'+(vika?2.5:2)+'"/>');
       });
@@ -738,7 +752,8 @@ footer p { margin:0 0 7px; }
       i=Math.max(0,Math.min(geo.n-1,i));
       cross.setAttribute("x1",geo.X(i)); cross.setAttribute("x2",geo.X(i));
       cross.setAttribute("opacity","1");
-      tip.innerHTML='<b>'+esc(i===0 ? KUUKAUDET[0]+(+TANAAN.slice(0,4)-1) : i===KESKEN
+      tip.innerHTML='<b>'+esc(i===0 ? KUUKAUDET[0]+(+TANAAN.slice(0,4)-1)
+                                   : (i===KESKEN && !VALMIS)
                                    ? pvmFi(TANAAN)+" (kuukausi kesken)"
                                    : KUUKAUDET[i]+"kuun loppu")+'</b>'+
         sarjat.map(function(s){
@@ -778,10 +793,20 @@ footer p { margin:0 0 7px; }
     document.getElementById("kehitys").innerHTML=kaavio(sarjat);
     piirraKaaviot();
     var h=SARJA.henkilo, y=SARJA.yhtio, e=KESKEN;
-    document.getElementById("kehitysSeli").innerHTML =
-      'Viimeinen piste on <b>kuluva kuukausi kesken</b>: se on tuoreimman päivän luku, ei '+
-      'joulukuun loppu, ja se liikkuu joka päivä. Katkoviiva merkitsee tämän.'+
-      ' Marraskuun lopusta henkilökohtainen salkku on muuttunut '+pp(h.pros[e]-h.pros[e-1])+
+    /* Kuukausien nimet johdetaan päiväyksestä ja sarjasta, ei kovakoodata. Vertailukohta
+       on edellisen pisteen kuukausi; jos se on sarjan ensimmäinen piste, se on edellisen
+       vuoden viimeinen päivä eikä kuukausi. */
+    var kkTama = KKNIMET[+TANAAN.slice(5,7)-1];
+    var vertailu = (e-1===0)
+      ? 'Vuoden alusta'
+      : KUUKAUDET[e-1].charAt(0).toUpperCase()+KUUKAUDET[e-1].slice(1)+'kuun lopusta';
+    var alku = VALMIS
+      ? 'Viimeinen piste on <b>'+esc(kkTama)+'kuun päätöstulos</b>: kuukausi on päättynyt, '+
+        'joten piste on valmis eikä se enää liiku.'
+      : 'Viimeinen piste on <b>kuluva kuukausi kesken</b>: se on tuoreimman päivän luku, ei '+
+        esc(kkTama)+'kuun loppu, ja se liikkuu joka päivä. Katkoviiva merkitsee tämän.';
+    document.getElementById("kehitysSeli").innerHTML = alku+
+      ' '+esc(vertailu)+' henkilökohtainen salkku on muuttunut '+pp(h.pros[e]-h.pros[e-1])+
       ' ja yhtiön salkku '+pp(y.pros[e]-y.pros[e-1])+' prosenttiyksikköä.'+
       ' Prosentit ovat aikapainotettuja, joten yhtiön salkkuun vuoden aikana siirretyt '+
       esc(TEKSTIT.siirrot)+' eivät näy niissä nousuna.';
